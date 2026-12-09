@@ -67,7 +67,11 @@ class Order < ApplicationRecord
   end
 
   def mark_shipped!
-    update!(status: :shipped) if paid?
+    with_lock do
+      next false unless paid?
+
+      update!(status: :shipped)
+    end
   end
 
   private

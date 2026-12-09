@@ -69,6 +69,8 @@ ActiveAdmin.register Order do
   member_action :ship, method: :put do
     if resource.mark_shipped!
       redirect_to admin_order_path(resource), notice: "Order marked as shipped."
+    elsif resource.reload.shipped?
+      redirect_to admin_order_path(resource), notice: "Order is already marked as shipped."
     else
       redirect_to admin_order_path(resource), alert: "Only paid orders can be shipped."
     end
