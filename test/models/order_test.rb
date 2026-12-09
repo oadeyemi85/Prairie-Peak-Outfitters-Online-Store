@@ -41,4 +41,29 @@ class OrderTest < ActiveSupport::TestCase
     @product.assign_attributes(on_sale: true, sale_price: 150)
     assert_not @product.valid?
   end
+
+  test "province requires a two-letter uppercase code" do
+    @manitoba.code = "1b"
+    assert_not @manitoba.valid?
+    assert @manitoba.errors[:code].any?
+  end
+
+  test "five decimal tax rates are preserved in provinces and order snapshots" do
+    @manitoba.update!(pst_rate: 0.09975)
+    order = Order.build_for(@user, [[@product, 1]])
+    order.save!
+
+    assert_equal BigDecimal("0.09975"), @manitoba.reload.pst_rate
+    assert_equal BigDecimal("0.09975"), order.reload.pst_rate
+    assert_equal BigDecimal("9.98"), order.pst_amount
+  end
+
+  test "order requires a valid status and bounded payment references" do
+    order = Order.build_for(@user, [[@product, 1]])
+    order.status = nil
+    order.stripe_payment_id = "a" * 256
+    assert_not order.valid?
+    assert order.errors[:status].any?
+    assert order.errors[:stripe_payment_id].any?
+  end
 end

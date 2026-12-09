@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2026_11_16_000003) do
+ActiveRecord::Schema[7.1].define(version: 2026_12_07_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -78,9 +78,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_16_000003) do
     t.bigint "province_id", null: false
     t.string "status", default: "unpaid", null: false
     t.decimal "subtotal", precision: 10, scale: 2, default: "0.0", null: false
-    t.decimal "gst_rate", precision: 5, scale: 4, default: "0.0", null: false
-    t.decimal "pst_rate", precision: 5, scale: 4, default: "0.0", null: false
-    t.decimal "hst_rate", precision: 5, scale: 4, default: "0.0", null: false
+    t.decimal "gst_rate", precision: 6, scale: 5, default: "0.0", null: false
+    t.decimal "pst_rate", precision: 6, scale: 5, default: "0.0", null: false
+    t.decimal "hst_rate", precision: 6, scale: 5, default: "0.0", null: false
     t.decimal "gst_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.decimal "pst_amount", precision: 10, scale: 2, default: "0.0", null: false
     t.decimal "hst_amount", precision: 10, scale: 2, default: "0.0", null: false
@@ -135,9 +135,9 @@ ActiveRecord::Schema[7.1].define(version: 2026_11_16_000003) do
   create_table "provinces", force: :cascade do |t|
     t.string "name", null: false
     t.string "code", null: false
-    t.decimal "gst_rate", precision: 5, scale: 4, default: "0.0", null: false
-    t.decimal "pst_rate", precision: 5, scale: 4, default: "0.0", null: false
-    t.decimal "hst_rate", precision: 5, scale: 4, default: "0.0", null: false
+    t.decimal "gst_rate", precision: 6, scale: 5, default: "0.0", null: false
+    t.decimal "pst_rate", precision: 6, scale: 5, default: "0.0", null: false
+    t.decimal "hst_rate", precision: 6, scale: 5, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_provinces_on_code", unique: true

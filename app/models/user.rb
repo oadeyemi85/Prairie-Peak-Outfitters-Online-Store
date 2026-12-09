@@ -17,6 +17,7 @@ class User < ApplicationRecord
   validates :address_line1, :address_line2, :city, length: { maximum: 120 }, allow_blank: true
   validates :postal_code, format: { with: CANADIAN_POSTAL_CODE, message: "must be a valid Canadian postal code" },
                           allow_blank: true
+  validates :stripe_customer_id, length: { maximum: 255 }, allow_nil: true
   # Required before checkout, not at sign-up.
   validates :first_name, :last_name, :address_line1, :city, :postal_code, :province_id,
             presence: true, on: :checkout
