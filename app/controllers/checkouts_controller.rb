@@ -27,9 +27,8 @@ class CheckoutsController < ApplicationController
     order = current_user.orders.find(params[:order_id])
     stripe_session = Stripe::Checkout::Session.retrieve(params[:session_id])
 
-    if stripe_session.metadata["order_id"] == order.id.to_s && stripe_session.payment_status == "paid"
-      order.mark_paid!(stripe_session.customer, stripe_session.payment_intent)
-      current_cart.clear
+    if confirmable_payment?(stripe_session, order)
+      current_cart.clear if order.mark_paid!(stripe_session.customer, stripe_session.payment_intent)
       redirect_to order_path(order), notice: "Payment received. Thank you for your order!"
     else
       redirect_to cart_path, alert: "We could not confirm your payment."
@@ -44,6 +43,15 @@ class CheckoutsController < ApplicationController
   end
 
   private
+
+  def confirmable_payment?(stripe_session, order)
+    stripe_session.metadata["order_id"] == order.id.to_s &&
+      stripe_session.payment_status == "paid" &&
+      stripe_session.mode == "payment" &&
+      stripe_session.currency == "cad" &&
+      stripe_session.amount_total == (order.total * 100).round.to_i &&
+      stripe_session.payment_intent.present?
+  end
 
   def require_cart
     redirect_to cart_path, alert: "Your cart is empty." if current_cart.empty? && action_name != "success"

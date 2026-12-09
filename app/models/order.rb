@@ -10,8 +10,10 @@ class Order < ApplicationRecord
             numericality: { greater_than_or_equal_to: 0 }
   validates :gst_rate, :pst_rate, :hst_rate,
             numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 1 }
+  validates :status, inclusion: { in: statuses.keys }
   validates :shipping_name, :shipping_address, :shipping_city, presence: true, length: { maximum: 160 }
   validates :shipping_postal_code, presence: true, format: { with: User::CANADIAN_POSTAL_CODE }
+  validates :stripe_customer_id, :stripe_payment_id, length: { maximum: 255 }, allow_nil: true
   validates :order_items, presence: true
 
   # Builds an unsaved order from cart lines ([[product, qty], ...]).
@@ -51,12 +53,15 @@ class Order < ApplicationRecord
   end
 
   def mark_paid!(customer_id, payment_id)
-    return if paid? || shipped?
+    with_lock do
+      next false if paid? || shipped?
 
-    transaction do
       update!(status: :paid, stripe_customer_id: customer_id, stripe_payment_id: payment_id, placed_at: Time.current)
       order_items.includes(:product).find_each do |item|
-        item.product.update_columns(stock_quantity: [item.product.stock_quantity - item.quantity, 0].max)
+        item.product.with_lock do
+          item.product.update!(stock_quantity: [item.product.stock_quantity - item.quantity, 0].max)
+        end
+        true
       end
     end
   end
