@@ -202,7 +202,8 @@ a separate test database if you do not want them in your regular store.
 Stripe's hosted payment page is not automated by these browser tests.
 
 GitHub Actions runs the Ruby style and test checks when code is pushed or a
-pull request is opened.
+pull request is opened. Its Ubuntu 24.04 runner uses Ruby 3.1.2 and a separate
+PostgreSQL service.
 
 ## Source control
 
