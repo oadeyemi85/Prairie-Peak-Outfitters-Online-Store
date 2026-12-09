@@ -101,4 +101,32 @@ class AdminResourceViewsTest < ActionDispatch::IntegrationTest
     assert_equal "TEST-1", product.reload.sku
     assert_not product.image.attached?
   end
+
+  test "repeated shipping requests report the shipped status while unpaid orders are rejected" do
+    province = Province.create!(name: "Manitoba", code: "MB", gst_rate: 0.05, pst_rate: 0.07, hst_rate: 0)
+    user = User.create!(username: "shopper", email: "shopper@example.com", password: "password123",
+                        first_name: "Test", last_name: "Shopper", address_line1: "1 Main St",
+                        city: "Winnipeg", postal_code: "R3C 0A5", province: province)
+    product = Product.create!(name: "Test Product", sku: "TEST-1",
+                              description: "A product for admin order testing.", price: 12, stock_quantity: 3)
+    order = Order.build_for(user, [[product, 1]])
+    order.save!
+
+    put ship_admin_order_path(order)
+    assert_redirected_to admin_order_path(order)
+    assert_match "Only paid orders", flash[:alert]
+    assert order.reload.unpaid?
+
+    order.update!(status: :paid)
+    put ship_admin_order_path(order)
+    assert_redirected_to admin_order_path(order)
+    assert_match "Order marked as shipped", flash[:notice]
+    assert order.reload.shipped?
+
+    put ship_admin_order_path(order)
+    assert_redirected_to admin_order_path(order)
+    assert_match "already marked as shipped", flash[:notice]
+    assert_nil flash[:alert]
+    assert order.reload.shipped?
+  end
 end
