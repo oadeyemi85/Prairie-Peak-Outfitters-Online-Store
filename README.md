@@ -5,6 +5,10 @@ on Rails and PostgreSQL. Customers can browse products, create an account, save
 an address, and check out with provincial taxes. Staff use an admin dashboard
 to manage the catalogue, content, tax rates, and orders.
 
+The application brings together catalogue management, customer accounts,
+shopping carts, checkout, order history, payment integration, and automated
+testing in one store.
+
 ## What the store does
 
 - Displays products by category, with search, filters, pagination, and product
@@ -37,6 +41,26 @@ For the direct setup below, install:
 You also need an internet connection to install packages. Each computer has
 its own database and uploaded files: accounts, orders, and changes made on
 one computer do not automatically appear on another.
+
+### Installing the prerequisites
+
+These instructions use a terminal. On Windows, first install
+[WSL](https://learn.microsoft.com/windows/wsl/install) and run the commands
+inside your Linux distribution. On macOS or Linux, use the normal terminal.
+
+1. Install [Git](https://git-scm.com/install/) and
+   [Node.js](https://nodejs.org/en/download/). Verify them with `git --version`,
+   `node --version`, and `npm --version`.
+2. Install [Ruby](https://www.ruby-lang.org/en/documentation/installation/) 3.1.2
+   and Bundler. Verify the installations with `ruby --version` and
+   `bundle --version`. If Bundler is missing, run `gem install bundler`.
+3. Install [PostgreSQL](https://www.postgresql.org/download/) and start its
+   server. Create a PostgreSQL user with permission to create databases and
+   set a password for that user; use those details in `.env` below.
+4. Install [libvips](https://www.libvips.org/install.html). For example, on
+   Debian or Ubuntu, run `sudo apt-get install libvips-dev` after updating the
+   package lists. The database and native Ruby gems may also require the
+   PostgreSQL development libraries and a compiler for your platform.
 
 ## Set up the store
 
@@ -87,6 +111,26 @@ seeds. Use `ruby bin/rails db:migrate` to apply new migrations. Keep the same
 database and `storage` folder to preserve local accounts, orders, and uploads.
 Re-running the seed script can change starter records depending on the version
 of the script you are using; back up staff edits first.
+
+### Restart an existing store
+
+Start the same PostgreSQL server used for your original setup, open a terminal
+in the project folder, and run `ruby bin/rails server`. Stop Rails with
+`Ctrl+C` when finished. Do not create a new database or run seeds just to
+restart the store.
+
+The prepared WSL demonstration on the project owner's computer uses a
+separate PostgreSQL instance and the local helper `sh bin/local-demo`, when
+that helper is present. It connects to that computer's existing demonstration
+database; it does not transfer accounts or orders to another computer.
+
+### Starter catalogue
+
+The seed script supplies products and categories for a new installation. The
+prepared local demonstration has a 100-product starter catalogue, plus any
+products added by staff. A GitHub copy will only include changes that have
+actually been committed and pushed, so the catalogue in a fresh installation
+depends on the version of the seed script in that copy.
 
 ## Browse and place a test order
 
