@@ -1,9 +1,7 @@
 # Idempotent seed script: provinces/territories with tax rates, an admin, categories,
-# products with images, and the About/Contact pages.
+# 100 products with images, and the About/Contact pages.
 
-require_relative "seeds/catalogue"
-
-PROVINCES = [
+provinces = [
   ["Alberta", "AB", 0.05, 0, 0], ["British Columbia", "BC", 0.05, 0.07, 0],
   ["Manitoba", "MB", 0.05, 0.07, 0], ["New Brunswick", "NB", 0, 0, 0.15],
   ["Newfoundland and Labrador", "NL", 0, 0, 0.15], ["Northwest Territories", "NT", 0.05, 0, 0],
@@ -13,8 +11,10 @@ PROVINCES = [
   ["Yukon", "YT", 0.05, 0, 0]
 ].freeze
 
-PROVINCES.each do |name, code, gst, pst, hst|
-  Province.find_or_initialize_by(code: code).update!(name: name, gst_rate: gst, pst_rate: pst, hst_rate: hst)
+provinces.each do |name, code, gst, pst, hst|
+  Province.find_or_create_by!(code: code) do |province|
+    province.assign_attributes(name: name, gst_rate: gst, pst_rate: pst, hst_rate: hst)
+  end
 end
 
 admin_email = ENV.fetch("ADMIN_EMAIL", "admin@prairiepeak.example")
@@ -28,7 +28,7 @@ AdminUser.find_or_create_by!(email: admin_email) do |admin|
   admin.password = admin.password_confirmation = admin_password
 end
 
-CATEGORIES = {
+category_descriptions = {
   "Tents & Shelter" => "Wind-tested tents, tarps and shelters for prairie weather.",
   "Sleeping Gear" => "Sleeping bags, pads and liners rated for Manitoba nights.",
   "Packs & Bags" => "Daypacks, backpacking packs and dry bags.",
@@ -37,12 +37,12 @@ CATEGORIES = {
   "Paddling & Fishing" => "Paddles, PFDs and tackle for Whiteshell lakes."
 }.freeze
 
-categories = CATEGORIES.to_h do |name, description|
+categories = category_descriptions.to_h do |name, description|
   [name, Category.find_or_create_by!(name: name) { |c| c.description = description }]
 end
 
 # [name, sku, categories, price, sale_price, stock, description]
-PRODUCTS = [
+products = [
   ["Whiteshell 2-Person Tent", "TNT-001", ["Tents & Shelter"], 289.99, nil, 12,
    "A freestanding three-season tent with a full rainfly and two vestibules, built to shrug off prairie crosswinds."],
   ["Riding Mountain 4-Person Tent", "TNT-002", ["Tents & Shelter"], 429.99, 379.99, 8,
@@ -71,8 +71,8 @@ PRODUCTS = [
    "Midweight merino base layer that wicks moisture and resists odour on multi-day trips."],
   ["Windproof Shell Jacket", "APP-002", ["Footwear & Apparel"], 179.99, nil, 16,
    "Breathable three-layer shell with an adjustable hood and pit zips for changing conditions."],
-  ["Trapper Knit Mitts", "APP-003", ["Footwear & Apparel"], 44.99, 34.99, 35,
-   "Warm knit mitts with a soft insulated lining for long days on the ice."],
+  ["Trapper Fleece Mitts", "APP-003", ["Footwear & Apparel"], 44.99, 34.99, 35,
+   "Warm fleece-lined mitts with a waterproof outer, made for long days on the ice."],
   ["Two-Burner Camp Stove", "CKH-001", ["Cooking & Hydration"], 139.99, nil, 13,
    "Propane camp stove with wind guards and adjustable burners for real cooking at the campsite."],
   ["Pocket Rocket Trail Stove", "CKH-002", ["Cooking & Hydration"], 59.99, nil, 28,
@@ -81,8 +81,8 @@ PRODUCTS = [
    "Hard-anodized pot, pan and lid set that nests together with room for a fuel canister."],
   ["Insulated Steel Water Bottle 1L", "CKH-004", ["Cooking & Hydration"], 39.99, nil, 50,
    "Double-walled stainless bottle that keeps drinks cold for 24 hours or hot for 12."],
-  ["Portable Trail Water Filter", "CKH-005", ["Cooking & Hydration"], 109.99, nil, 12,
-   "Compact hand-pump filter for lake water that removes bacteria and protozoa."],
+  ["Gravity Water Filter", "CKH-005", ["Cooking & Hydration"], 109.99, nil, 12,
+   "Four-litre gravity filter for lake water that removes bacteria and protozoa."],
   ["Lightweight Canoe Paddle", "PAD-001", ["Paddling & Fishing"], 94.99, nil, 17,
    "Bent-shaft carbon paddle that stays light and comfortable through a full day on the water."],
   ["Type III Life Jacket (PFD)", "PAD-002", ["Paddling & Fishing"], 119.99, nil, 21,
@@ -91,47 +91,48 @@ PRODUCTS = [
    "Jigs, leaders and spinners picked by our staff for walleye on the Red River."]
 ].freeze
 
-PRODUCT_IMAGES = {
-  "TNT-001" => "tnt-001-two-person-tent.jpg",
-  "TNT-002" => "tnt-002-family-tent.jpg",
-  "TNT-003" => "tnt-003-tarp.jpg",
-  "SLP-001" => "slp-001-mummy-bag.jpg",
-  "SLP-002" => "slp-002-summer-bag.jpg",
-  "SLP-003" => "slp-003-sleeping-pad.jpg",
-  "SLP-004" => "slp-004-sleeping-liner.jpg",
-  "PCK-001" => "pck-001-hiking-backpack.jpg",
-  "PCK-002" => "pck-002-daypack.jpg",
-  "PCK-003" => "pck-003-rolltop-dry-bag.jpg",
-  "FTW-001" => "hiking-boots-wes.jpg",
-  "FTW-002" => "ftw-002-winter-boots.jpg",
-  "APP-001" => "app-001-base-layer.jpg",
-  "APP-002" => "app-002-shell-jacket.jpg",
-  "APP-003" => "app-003-red-knit-mitts.jpg",
-  "CKH-001" => "ckh-001-two-burner-stove.jpg",
-  "CKH-002" => "ckh-002-trail-stove.jpg",
-  "CKH-003" => "ckh-003-cookware.jpg",
-  "CKH-004" => "ckh-004-water-bottle.jpg",
-  "CKH-005" => "ckh-005-water-filter.jpg",
-  "PAD-001" => "pad-001-canoe-paddle.jpg",
-  "PAD-002" => "pad-002-life-jacket.jpg",
-  "PAD-003" => "pad-003-fishing-tackle.jpg"
-}.freeze
+# Seven variants for each type make distinct, repeatable sample listings.
+variant_products = [
+  ["Summit Solo Tent", "Tents & Shelter", 219.99, "A compact one-person tent for overnight camping trips."],
+  ["Lakeside Family Tent", "Tents & Shelter", 399.99, "A spacious family tent for weekends at the campground."],
+  ["Boreal Sleeping Bag", "Sleeping Gear", 179.99, "A packable sleeping bag for nights outdoors."],
+  ["Trail Rest Sleeping Pad", "Sleeping Gear", 79.99, "A cushioned sleeping pad for a more comfortable campsite."],
+  ["Ridge Trail Backpack", "Packs & Bags", 199.99, "A hiking backpack for carrying essentials on outdoor trips."],
+  ["Summit Daypack", "Packs & Bags", 79.99, "A compact daypack for short hikes and everyday exploring."],
+  ["Granite Hiking Boots", "Footwear & Apparel", 179.99, "Supportive hiking boots for days spent on the trail."],
+  ["Prairie Shell Jacket", "Footwear & Apparel", 149.99, "An outdoor shell jacket for changing trail conditions."],
+  ["Trail Water Bottle", "Cooking & Hydration", 29.99, "A reusable water bottle for walks, hikes and camping trips."],
+  ["Camp Cookware Set", "Cooking & Hydration", 69.99, "A camping cookware set for preparing meals outdoors."],
+  ["Lake Explorer Paddle", "Paddling & Fishing", 89.99, "A canoe paddle for recreational trips on the water."]
+].freeze
+variant_colours = %w[Slate Forest Sand Navy Rust Olive Black].freeze
 
-seed_products = PRODUCTS.map { |product| product + [PRODUCT_IMAGES.fetch(product[1])] } + ADDITIONAL_PRODUCTS
+additional_products = variant_products.flat_map.with_index do |(name, category, price, description), type_index|
+  variant_colours.map.with_index do |colour, colour_index|
+    sku = format("VAR-%03d", (type_index * variant_colours.length) + colour_index + 1)
+    ["#{name} - #{colour}", sku, [category], price, nil, 15, "#{description} Colour: #{colour.downcase}."]
+  end
+end
 
-seed_products.each_with_index do |(name, sku, cats, price, sale, stock, description, image_name), index|
-  product = Product.find_or_initialize_by(sku: sku)
+category_images = { "Tents & Shelter" => "tents-shelter", "Sleeping Gear" => "sleeping-gear",
+                    "Packs & Bags" => "packs-bags", "Footwear & Apparel" => "footwear-apparel",
+                    "Cooking & Hydration" => "cooking-hydration", "Paddling & Fishing" => "paddling-fishing" }
+
+seed_products = products + additional_products
+
+seed_products.each_with_index do |(name, sku, cats, price, sale, stock, description), index|
+  next if Product.exists?(sku: sku)
+
+  product = Product.new(sku: sku)
   product.assign_attributes(name: name, description: description, price: price, sale_price: sale,
                             on_sale: sale.present?, stock_quantity: stock, active: true,
                             categories: cats.map { |c| categories.fetch(c) })
-  unless product.image.attached? && product.image.filename.to_s == image_name
-    image_path = Rails.root.join("db/seeds/images/#{image_name}")
-    File.open(image_path) do |image|
-      product.image.attach(io: image, filename: image_name, content_type: "image/jpeg")
-      product.save!
-    end
+  image_name = "#{category_images.fetch(cats.first)}.jpg"
+  image_path = Rails.root.join("db/seeds/images/#{image_name}")
+  File.open(image_path) do |image|
+    product.image.attach(io: image, filename: image_name, content_type: "image/jpeg")
+    product.save!
   end
-  product.save!
 
   # Spread timestamps so the "New" and "Recently updated" filters each have results.
   created = index < 6 ? 1.day.ago : 30.days.ago
